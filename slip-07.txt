@@ -1,0 +1,56 @@
+==================================================
+SLIP 7 - BIG DATA
+==================================================
+
+1. Write Hadoop shell commands to do the following:
+a. Upload a local file called data.csv to HDFS.
+hdfs dfs -put data.csv /
+
+b. Verify that data.csv is uploaded.
+hdfs dfs -ls /
+
+c. Copy data.csv to a new directory called datadir.
+hdfs dfs -mkdir /datadir
+hdfs dfs -cp /data.csv /datadir/
+
+d. Verify the file contents in datadir.
+hdfs dfs -ls /datadir
+hdfs dfs -cat /datadir/data.csv
+
+
+2. Consider a Book text file. Write a Map Reduce program to find word count.
+from mrjob.job import MRJob
+import re
+
+class WordCount(MRJob):
+    def mapper(self, _, line):
+        words = re.findall(r'\w+', line.lower())
+        for word in words:
+            yield word, 1
+
+    def reducer(self, word, count):
+        yield word, sum(count)
+
+if __name__ == '__main__':
+    WordCount.run()
+
+
+3. Solve the following using HIVE. Write HQL queries for the following:
+1. Create a database with the name IRating.
+CREATE DATABASE IRating;
+
+2. Use the above created database.
+USE IRating;
+
+3. Create table Rating with the fields (userid, item_id, rating, timestamp) where fields are terminated by '\t'.
+CREATE TABLE Rating (userid INT, item_id INT, rating FLOAT, timestamp BIGINT)
+ROW FORMAT DELIMITED FIELDS TERMINATED BY '\t';
+
+4. Load data from local storage in the path '/home/user/data/Item_Rating'.
+LOAD DATA LOCAL INPATH '/home/user/data/Item_Rating' INTO TABLE Rating;
+
+5. Display first 100 rows of the table.
+SELECT * FROM Rating LIMIT 100;
+
+6. List the Item_id of all items which have received rating greater than 4.
+SELECT DISTINCT item_id FROM Rating WHERE rating > 4;
